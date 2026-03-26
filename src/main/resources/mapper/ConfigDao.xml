@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.myblog.mapper.ConfigMapper">
+    <resultMap id="BaseResultMap" type="com.myblog.entity.Config">
+        <id column="id" property="id"/>
+        <result column="config_key" property="configKey"/>
+        <result column="config_value" property="configValue"/>
+        <result column="description" property="description"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 查询所有配置 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT * FROM blog_config ORDER BY id
+    </select>
+
+    <!-- 查询单个配置 -->
+    <select id="selectByKey" resultMap="BaseResultMap">
+        SELECT * FROM blog_config WHERE config_key=#{key}
+    </select>
+
+    <!-- 更新配置 -->
+    <update id="update" parameterType="com.myblog.entity.Config">
+        UPDATE blog_config SET config_value=#{configValue}, updated_at=NOW()
+        WHERE config_key=#{configKey}
+    </update>
+
+    <!-- 插入配置 -->
+    <insert id="insert" parameterType="com.myblog.entity.Config" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO blog_config(config_key, config_value, description)
+        VALUES(#{configKey}, #{configValue}, #{description})
+    </insert>
+</mapper>

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.myblog.mapper.ArticleMapper">
+    <resultMap id="BaseResultMap" type="com.myblog.entity.Article">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="summary" property="summary"/>
+        <result column="content" property="content"/>
+        <result column="cover_image" property="coverImage"/>
+        <result column="views" property="views"/>
+        <result column="likes" property="likes"/>
+        <result column="published" property="published"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="category_name" property="categoryName"/>
+        <result column="comment_count" property="commentCount"/>
+    </resultMap>
+
+    <!-- 查询列表 -->
+    <select id="selectList" resultMap="BaseResultMap">
+        SELECT a.*, c.name AS category_name,
+               (SELECT COUNT(*) FROM blog_comment co WHERE co.article_id=a.id) AS comment_count
+        FROM blog_article a
+        LEFT JOIN blog_category c ON a.category_id=c.id
+        <where>
+            <if test="published != null">AND a.published=#{published}</if>
+            <if test="categoryId != null">AND a.category_id=#{categoryId}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%',#{keyword},'%') OR a.summary LIKE CONCAT('%',#{keyword},'%'))
+            </if>
+        </where>
+        ORDER BY a.created_at DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <!-- 统计总数 -->
+    <select id="selectCount" resultType="long">
+        SELECT COUNT(*) FROM blog_article a
+        <where>
+            <if test="published != null">AND a.published=#{published}</if>
+            <if test="categoryId != null">AND a.category_id=#{categoryId}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%',#{keyword},'%') OR a.summary LIKE CONCAT('%',#{keyword},'%'))
+            </if>
+        </where>
+    </select>
+
+    <!-- 查询单个 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT a.*, c.name AS category_name FROM blog_article a
+        LEFT JOIN blog_category c ON a.category_id=c.id
+        WHERE a.id=#{id}
+    </select>
+
+    <!-- 查询热门文章 -->
+    <select id="selectHotArticles" resultMap="BaseResultMap">
+        SELECT a.*, c.name AS category_name,
+               (SELECT COUNT(*) FROM blog_comment co WHERE co.article_id=a.id) AS comment_count
+        FROM blog_article a
+        LEFT JOIN blog_category c ON a.category_id=c.id
+        WHERE a.published=1
+        ORDER BY a.views DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 查询所有（后台用） -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT a.*, c.name AS category_name,
+               (SELECT COUNT(*) FROM blog_comment co WHERE co.article_id=a.id) AS comment_count
+        FROM blog_article a
+        LEFT JOIN blog_category c ON a.category_id=c.id
+        <where>
+            <if test="published != null">AND a.published=#{published}</if>
+            <if test="categoryId != null">AND a.category_id=#{categoryId}</if>
+        </where>
+        ORDER BY a.created_at DESC
+    </select>
+
+    <!-- 插入 -->
+    <insert id="insert" parameterType="com.myblog.entity.Article" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO blog_article(title, summary, content, cover_image, views, likes, published, category_id, created_at, updated_at)
+        VALUES(#{title}, #{summary}, #{content}, #{coverImage}, 0, 0, #{published}, #{categoryId}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新 -->
+    <update id="update" parameterType="com.myblog.entity.Article">
+        UPDATE blog_article 
+        SET title=#{title}, summary=#{summary}, content=#{content},
+            cover_image=#{coverImage}, published=#{published}, category_id=#{categoryId}, updated_at=NOW()
+        WHERE id=#{id}
+    </update>
+
+    <!-- 删除 -->
+    <delete id="deleteById">
+        DELETE FROM blog_article WHERE id=#{id}
+    </delete>
+
+    <!-- 增加阅读数 -->
+    <update id="incrementViews">
+        UPDATE blog_article SET views=views+1 WHERE id=#{id}
+    </update>
+
+    <!-- 增加点赞数 -->
+    <update id="incrementLikes">
+        UPDATE blog_article SET likes=likes+1 WHERE id=#{id}
+    </update>
+
+    <!-- 搜索 -->
+    <select id="search" resultMap="BaseResultMap">
+        SELECT a.*, c.name AS category_name,
+               (SELECT COUNT(*) FROM blog_comment co WHERE co.article_id=a.id) AS comment_count
+        FROM blog_article a
+        LEFT JOIN blog_category c ON a.category_id=c.id
+        WHERE a.published=1
+        AND (a.title LIKE CONCAT('%',#{keyword},'%') 
+             OR a.summary LIKE CONCAT('%',#{keyword},'%') 
+             OR a.content LIKE CONCAT('%',#{keyword},'%'))
+        ORDER BY a.created_at DESC
+    </select>
+
+    <!-- 统计：已发布文章数 -->
+    <select id="countPublished" resultType="long">
+        SELECT COUNT(*) FROM blog_article WHERE published=1
+    </select>
+
+    <!-- 统计：总阅读量 -->
+    <select id="sumViews" resultType="long">
+        SELECT COALESCE(SUM(views), 0) FROM blog_article
+    </select>
+
+    <!-- 统计：总点赞量 -->
+    <select id="sumLikes" resultType="long">
+        SELECT COALESCE(SUM(likes), 0) FROM blog_article
+    </select>
+
+    <!-- 统计：所有文章数 -->
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM blog_article
+    </select>
+</mapper>

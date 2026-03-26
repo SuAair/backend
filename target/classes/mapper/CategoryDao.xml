@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.myblog.mapper.CategoryMapper">
+    <resultMap id="BaseResultMap" type="com.myblog.entity.Category">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="slug" property="slug"/>
+        <result column="sort" property="sort"/>
+        <result column="article_count" property="articleCount"/>
+    </resultMap>
+
+    <!-- 查询所有（带文章数量） -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT c.*, COUNT(a.id) AS article_count
+        FROM blog_category c
+        LEFT JOIN blog_article a ON c.id=a.category_id AND a.published=1
+        GROUP BY c.id
+        ORDER BY c.sort
+    </select>
+
+    <!-- 查询单个 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM blog_category WHERE id=#{id}
+    </select>
+
+    <!-- 插入 -->
+    <insert id="insert" parameterType="com.myblog.entity.Category" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO blog_category(name, slug, sort) VALUES(#{name}, #{slug}, #{sort})
+    </insert>
+
+    <!-- 更新 -->
+    <update id="update" parameterType="com.myblog.entity.Category">
+        UPDATE blog_category SET name=#{name}, slug=#{slug}, sort=#{sort} WHERE id=#{id}
+    </update>
+
+    <!-- 删除 -->
+    <delete id="deleteById">
+        DELETE FROM blog_category WHERE id=#{id}
+    </delete>
+
+    <!-- 统计总数 -->
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM blog_category
+    </select>
+</mapper>

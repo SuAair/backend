@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.myblog.mapper.FriendLinkMapper">
+    <resultMap id="BaseResultMap" type="com.myblog.entity.FriendLink">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="url" property="url"/>
+        <result column="avatar" property="avatar"/>
+        <result column="description" property="description"/>
+        <result column="sort" property="sort"/>
+        <result column="checked" property="checked"/>
+    </resultMap>
+
+    <!-- 查询所有已审核的友链 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT * FROM blog_friend_link WHERE `checked`=1 ORDER BY sort
+    </select>
+
+    <!-- 查询所有（后台用） -->
+    <select id="selectAllForAdmin" resultMap="BaseResultMap">
+        SELECT * FROM blog_friend_link ORDER BY sort
+    </select>
+
+    <!-- 插入 -->
+    <insert id="insert" parameterType="com.myblog.entity.FriendLink" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO blog_friend_link(name, url, avatar, description, sort, `checked`)
+        VALUES(#{name}, #{url}, #{avatar}, #{description}, #{sort}, #{checked})
+    </insert>
+
+    <!-- 更新 -->
+    <update id="update" parameterType="com.myblog.entity.FriendLink">
+        UPDATE blog_friend_link
+        SET name=#{name}, url=#{url}, avatar=#{avatar}, description=#{description}, sort=#{sort}, `checked`=#{checked}
+        WHERE id=#{id}
+    </update>
+
+    <!-- 删除 -->
+    <delete id="deleteById">
+        DELETE FROM blog_friend_link WHERE id=#{id}
+    </delete>
+</mapper>
